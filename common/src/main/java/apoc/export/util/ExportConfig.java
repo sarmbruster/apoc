@@ -65,6 +65,7 @@ public class ExportConfig extends CompressionConfig {
     private boolean multipleRelationshipsWithType;
     private boolean saveIndexNames;
     private boolean bulkImport;
+    private boolean ignoreUniqueConstraints;
     private boolean sampling;
     private String delim;
     private String quotes;
@@ -170,6 +171,7 @@ public class ExportConfig extends CompressionConfig {
                 ((Number) getOptimizations().getOrDefault("unwindBatchSize", DEFAULT_UNWIND_BATCH_SIZE)).intValue();
         this.awaitForIndexes = ((Number) config.getOrDefault("awaitForIndexes", 300)).longValue();
         this.multipleRelationshipsWithType = toBoolean(config.get(RELS_WITH_TYPE_KEY));
+        this.ignoreUniqueConstraints = toBoolean(config.getOrDefault("ignoreUniqueConstraints", false));
         this.source = new NodeConfig((Map<String, String>) config.get("source"));
         this.target = new NodeConfig((Map<String, String>) config.get("target"));
         validate();
@@ -296,5 +298,9 @@ public class ExportConfig extends CompressionConfig {
 
     public boolean shouldSaveIndexNames() {
         return saveIndexNames;
+    }
+
+    public boolean ignoreUniqueConstraints() {
+        return ignoreUniqueConstraints;
     }
 }

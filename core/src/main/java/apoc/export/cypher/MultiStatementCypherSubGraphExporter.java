@@ -405,7 +405,7 @@ public class MultiStatementCypherSubGraphExporter {
                     .collect(Collectors.toSet());
             indexNames.add(indexDefinition.getName());
             indexedProperties.addAll(props);
-            if (indexDefinition.isConstraintIndex()) { // we use the constraint that have few properties
+            if (indexDefinition.isConstraintIndex() && (!exportConfig.ignoreUniqueConstraints())) { // we use the constraint that have few properties
                 uniqueConstraints.compute(
                         String.join(":", label), (k, v) -> v == null || v.size() > props.size() ? props : v);
             }

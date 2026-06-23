@@ -1781,6 +1781,33 @@ public class ExportCypherTest {
         assertTrue("Should get time greater than 0", ((long) r.get("time")) >= 0);
     }
 
+    @Test
+    public void testIgnoreUniqueConstraintsUsesArtificialIdsForAllNodes() {
+        // Bar has a uniqueness constraint on `name` (set up in setUp).
+        // Without ignoreUniqueConstraints the Bar node is identified via Bar.name in relationship lookups.
+        // With ignoreUniqueConstraints: true all nodes must use UNIQUE IMPORT ID instead.
+        String fileName = "ignoreConstraints.cypher";
+        TestUtil.testCall(
+                db,
+                "CALL apoc.export.cypher.all($file, $config)",
+                map(
+                        "file",
+                        fileName,
+                        "config",
+                        map("useOptimizations", map("type", "none"), "format", "neo4j-shell", "ignoreUniqueConstraints", true)),
+                r -> assertEquals(fileName, r.get("file")));
+
+        String exported = readFile(fileName);
+        // With ignoreUniqueConstraints the relationship lookup for Bar must use UNIQUE IMPORT LABEL / UNIQUE IMPORT ID,
+        // not Bar.name.
+        assertFalse(
+                "Bar node should not be identified by its constraint property when ignoreUniqueConstraints is true",
+                exported.contains("n2:Bar{name:"));
+        assertTrue(
+                "Bar node should be identified via UNIQUE IMPORT ID when ignoreUniqueConstraints is true",
+                exported.contains("`UNIQUE IMPORT LABEL`{`UNIQUE IMPORT ID`:1}"));
+    }
+
     public static class ExportCypherResults {
         static final String EXPECTED_TEMPNODE_AND_REL =
                 """
