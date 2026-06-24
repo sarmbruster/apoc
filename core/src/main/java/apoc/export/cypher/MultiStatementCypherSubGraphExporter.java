@@ -220,7 +220,7 @@ public class MultiStatementCypherSubGraphExporter {
     private void exportSchema(PrintWriter out, ExportConfig config) {
         List<String> indexesAndConstraints = new ArrayList<>();
         indexesAndConstraints.addAll(exportIndexes());
-        indexesAndConstraints.addAll(exportConstraints());
+        indexesAndConstraints.addAll(exportConstraints(config));
         if (indexesAndConstraints.isEmpty() && artificialUniqueNodes == 0) return;
         begin(out);
         for (String index : indexesAndConstraints) {
@@ -320,8 +320,10 @@ public class MultiStatementCypherSubGraphExporter {
         });
     }
 
-    private List<String> exportConstraints() {
+    private List<String> exportConstraints(ExportConfig config) {
         return StreamSupport.stream(graph.getConstraints().spliterator(), false)
+                .filter(constraint -> (constraint.getConstraintType() != ConstraintType.UNIQUENESS)
+                        || (!config.ignoreUniqueConstraints()))
                 .map(constraint -> {
                     String name = constraint.getName();
                     ConstraintType type = constraint.getConstraintType();
@@ -405,7 +407,8 @@ public class MultiStatementCypherSubGraphExporter {
                     .collect(Collectors.toSet());
             indexNames.add(indexDefinition.getName());
             indexedProperties.addAll(props);
-            if (indexDefinition.isConstraintIndex() && (!exportConfig.ignoreUniqueConstraints())) { // we use the constraint that have few properties
+            if (indexDefinition.isConstraintIndex()
+                    && (!exportConfig.ignoreUniqueConstraints())) { // we use the constraint that have few properties
                 uniqueConstraints.compute(
                         String.join(":", label), (k, v) -> v == null || v.size() > props.size() ? props : v);
             }

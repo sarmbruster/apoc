@@ -1794,7 +1794,13 @@ public class ExportCypherTest {
                         "file",
                         fileName,
                         "config",
-                        map("useOptimizations", map("type", "none"), "format", "neo4j-shell", "ignoreUniqueConstraints", true)),
+                        map(
+                                "useOptimizations",
+                                map("type", "none"),
+                                "format",
+                                "neo4j-shell",
+                                "ignoreUniqueConstraints",
+                                true)),
                 r -> assertEquals(fileName, r.get("file")));
 
         String exported = readFile(fileName);
